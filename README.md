@@ -52,6 +52,6 @@ O Next.js cuida do chat. O Eve gerencia a sessão e disponibiliza os CSVs na san
 Antes de publicar o chat, substitua `placeholderAuth()` em [agent/channels/eve.ts](agent/channels/eve.ts) por uma função que valide a sessão do usuário. Com a configuração atual, a API do chat retorna HTTP 401 para o navegador em produção.
 
 1. Na raiz, execute `npx eve link --non-interactive --project eve-agent`. Ajuste o nome do projeto se necessário.
-2. Na Vercel, mantenha a raiz do repositório como **Root Directory**. Use `npm run build:web` em **Build Command** e `apps/web/.next` em **Output Directory**.
+2. Na Vercel, mantenha a raiz do repositório como **Root Directory**. O [vercel.json](vercel.json) já configura o build com `npm run build:web` e a saída em `apps/web/.next`.
 3. Em **Environment Variables**, defina `GEMINI_API_KEY` como segredo de produção. Defina `GEMINI_MODEL` apenas se quiser trocar o modelo padrão.
 4. Execute `npx eve deploy --non-interactive --yes --project eve-agent` na raiz. Na URL publicada, entre com uma conta autorizada e teste uma pergunta sobre os CSVs.
