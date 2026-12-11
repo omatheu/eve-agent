@@ -1,5 +1,7 @@
 # Analista de vendas com Eve e Gemini
 
+**[Abrir o chat em produção](https://eve-agent-iota-steel.vercel.app/)**
+
 Chat em português para consultar [10.989 vendas, 20 produtos e 6 lojas](agent/sandbox/workspace/data/). Testei as cinco perguntas do desafio usando apenas o prompt e as ferramentas nativas do Eve.
 
 ## Como rodar
