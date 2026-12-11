@@ -31,7 +31,11 @@ Execute `npm run dev:web` e abra [localhost:3000](http://localhost:3000). O Next
 
 ## Decisões de arquitetura
 
-O Next.js cuida do chat. O Eve gerencia a sessão e disponibiliza os CSVs na sandbox. O Gemini escolhe como consultar os arquivos seguindo as [regras de negócio](agent/instructions.md). O método de cálculo pode variar entre sessões.
+O Next.js cuida do chat. O Eve gerencia a sessão e disponibiliza os CSVs na sandbox.
+
+**Por que não criei ferramentas próprias?** Minha prioridade foi manter a solução o mais simples possível. Quis testar até onde o Gemini chegaria com as [regras de negócio no prompt](agent/instructions.md) e as ferramentas nativas do Eve antes de implementar uma camada de consultas.
+
+**O que pode variar?** A IA não é determinística. Mesmo com a mesma pergunta e os mesmos CSVs, o Gemini pode escolher etapas de cálculo diferentes a cada execução. Decisões como arredondar cada venda ou apenas o total podem alterar o resultado.
 
 **Por que CSV?** Com uma base pequena e estática, dá para testar o chat sem configurar um banco. Eu consideraria PostgreSQL para atualizações concorrentes ou controle de acesso por loja.
 
