@@ -15,6 +15,7 @@
     "typecheck": "tsc"
   },
   "dependencies": {
+    "@ai-sdk/google": "^4.0.138",
     "@vercel/connect": "2.9.2",
     "ai": "^7.0.172",
     "eve": "^1.11.0",
