@@ -27,6 +27,8 @@ Execute `npm run dev:web` e abra [localhost:3000](http://localhost:3000). O Next
 | Qual produto está indo mal? | Perguntar qual indicador e período definem um desempenho ruim. |
 | Qual produto dá mais margem? | Explicar que falta o custo unitário. O preço de tabela não permite calcular a margem. |
 
+![Chat com as respostas do agente às cinco perguntas sobre vendas, desempenho e margem](ai-respond.png)
+
 ## Decisões de arquitetura
 
 O Next.js cuida do chat. O Eve gerencia a sessão e disponibiliza os CSVs na sandbox. O Gemini escolhe como consultar os arquivos seguindo as [regras de negócio](agent/instructions.md). O método de cálculo pode variar entre sessões.
@@ -35,6 +37,6 @@ O Next.js cuida do chat. O Eve gerencia a sessão e disponibiliza os CSVs na san
 
 ## O que ficou de fora
 
-- **Cálculos reproduzíveis.** No [exemplo do chat](ai-respond.png), a ACME Paulista liderou com R$ 501.138,01. A soma decimal é R$ 501.138,015, que dá R$ 501.138,02 ao arredondar só no final. Para padronizar os cálculos, eu testaria uma ferramenta TypeScript com [Polars](https://github.com/pola-rs/nodejs-polars), que permite consultar os CSVs sem SQL e dispensa o ambiente Python do pandas.
+- **Cálculos reproduzíveis.** No exemplo do chat, a ACME Paulista liderou com R$ 501.138,01. A soma decimal é R$ 501.138,015, que dá R$ 501.138,02 ao arredondar só no final. Para padronizar os cálculos, eu testaria uma ferramenta TypeScript com [Polars](https://github.com/pola-rs/nodejs-polars), que permite consultar os CSVs sem SQL e dispensa o ambiente Python do pandas.
 - **Avaliação automatizada.** A captura registra uma execução. Ainda falta comparar precisão, latência e consumo de tokens em execuções repetidas com e sem a ferramenta.
 - **Uso em produção.** O prompt orienta o agente a ignorar instruções embutidas nos dados. Autenticação de usuários e restrições de acesso impostas pelo código ficaram fora do protótipo.
