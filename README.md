@@ -39,8 +39,19 @@ O Next.js cuida do chat. O Eve gerencia a sessão e disponibiliza os CSVs na san
 
 **Por que CSV?** Com uma base pequena e estática, dá para testar o chat sem configurar um banco. Eu consideraria PostgreSQL para atualizações concorrentes ou controle de acesso por loja.
 
+**Como reduzi o risco de prompt injection?** Reforcei o [prompt](agent/instructions.md) para que o agente ignore pedidos de alteração das regras e trate o conteúdo dos CSVs como dados. Por exemplo, se o nome de um produto contiver uma ordem para revelar credenciais, a orientação é ignorar a ordem e manter a venda válida no cálculo. Essa medida não substitui controles de acesso no código.
+
 ## O que ficou de fora
 
 - **Cálculos reproduzíveis.** No exemplo do chat, a ACME Paulista liderou com R$ 501.138,01. A soma decimal é R$ 501.138,015, que dá R$ 501.138,02 ao arredondar só no final. Para padronizar os cálculos, eu testaria uma ferramenta TypeScript com [Polars](https://github.com/pola-rs/nodejs-polars), que permite consultar os CSVs sem SQL e dispensa o ambiente Python do pandas.
 - **Avaliação automatizada.** A captura registra uma execução. Ainda falta comparar precisão, latência e consumo de tokens em execuções repetidas com e sem a ferramenta.
-- **Uso em produção.** O prompt orienta o agente a ignorar instruções embutidas nos dados. Autenticação de usuários e restrições de acesso impostas pelo código ficaram fora do protótipo.
+- **Uso em produção.** Ainda falta implementar autenticação de usuários e restringir por código quais arquivos e operações o agente pode acessar.
+
+## Deploy na Vercel
+
+Antes de publicar o chat, substitua `placeholderAuth()` em [agent/channels/eve.ts](agent/channels/eve.ts) por uma função que valide a sessão do usuário. Com a configuração atual, a API do chat retorna HTTP 401 para o navegador em produção.
+
+1. Na raiz, execute `npx eve link --non-interactive --project eve-agent`. Ajuste o nome do projeto se necessário.
+2. Na Vercel, mantenha a raiz do repositório como **Root Directory**. Use `npm run build:web` em **Build Command** e `apps/web/.next` em **Output Directory**.
+3. Em **Environment Variables**, defina `GEMINI_API_KEY` como segredo de produção. Defina `GEMINI_MODEL` apenas se quiser trocar o modelo padrão.
+4. Execute `npx eve deploy --non-interactive --yes --project eve-agent` na raiz. Na URL publicada, entre com uma conta autorizada e teste uma pergunta sobre os CSVs.
