@@ -1,34 +1,40 @@
-# my-agent
+# Analista de vendas com Eve e Gemini
 
-This is an [eve](https://eve.dev) agent bootstrapped with [`eve init`](https://eve.dev/docs/reference/cli#eve-init).
+Chat em português para consultar [10.989 vendas, 20 produtos e 6 lojas](agent/sandbox/workspace/data/). Testei as cinco perguntas do desafio usando apenas o prompt e as ferramentas nativas do Eve.
 
-## Getting started
+## Como rodar
 
-First, run the development server:
-
-```bash
-eve dev
-```
-
-The development TUI opens an interactive session where you can send messages to your agent.
-
-Start by editing `agent/instructions.md` to define the agent's identity, purpose, tone, and response guidelines. Configure its model and runtime behavior in `agent/agent.ts`.
-
-Add capabilities under `agent/`, including tools, connections, channels, skills, subagents, and schedules. eve reloads your changes as you work.
-
-## Learn more
-
-To learn more about eve, explore these resources:
-
-- [eve documentation](https://eve.dev/docs) — learn about eve's features and authoring APIs.
-- [eve on GitHub](https://github.com/vercel/eve) — view the source and contribute.
-
-## Deploy on Vercel
-
-Deploy your agent to [Vercel](https://vercel.com) from the project root:
+Use Node.js 26, npm e uma chave da API do Gemini.
 
 ```bash
-eve deploy
+git clone https://github.com/omatheu/eve-agent.git
+cd eve-agent
+npm ci
+cp .env.example .env
 ```
 
-`eve deploy` links a Vercel project if needed and deploys the agent to production. See the [eve deployment documentation](https://eve.dev/docs/guides/deployment/vercel) for authentication, environment variables, and deployment options.
+Preencha `GEMINI_API_KEY` no arquivo `.env` da raiz. Para trocar o modelo, ajuste `GEMINI_MODEL`.
+
+Execute `npm run dev:web` e abra [localhost:3000](http://localhost:3000). O Next.js inicia o Eve junto com o chat. Para conversar pelo terminal, use `npm run dev`.
+
+## O que testar
+
+| Pergunta | O que observar |
+| --- | --- |
+| Qual loja teve o maior faturamento em outubro de 2026? | Aplicar os descontos antes de somar as vendas por loja. |
+| Qual categoria mais cresceu em faturamento de setembro para outubro? | Comparar o crescimento do faturamento em percentual e em reais. |
+| Quantas unidades da Cadeira Escritório Flex a loja de Curitiba vendeu em novembro? | Cruzar os três CSVs e somar unidades. |
+| Qual produto está indo mal? | Perguntar qual indicador e período definem um desempenho ruim. |
+| Qual produto dá mais margem? | Explicar que falta o custo unitário. O preço de tabela não permite calcular a margem. |
+
+## Decisões de arquitetura
+
+O Next.js cuida do chat. O Eve gerencia a sessão e disponibiliza os CSVs na sandbox. O Gemini escolhe como consultar os arquivos seguindo as [regras de negócio](agent/instructions.md). O método de cálculo pode variar entre sessões.
+
+**Por que CSV?** Com uma base pequena e estática, dá para testar o chat sem configurar um banco. Eu consideraria PostgreSQL para atualizações concorrentes ou controle de acesso por loja.
+
+## O que ficou de fora
+
+- **Cálculos reproduzíveis.** No [exemplo do chat](ai-respond.png), a ACME Paulista liderou com R$ 501.138,01. A soma decimal é R$ 501.138,015, que dá R$ 501.138,02 ao arredondar só no final. Para padronizar os cálculos, eu testaria uma ferramenta TypeScript com [Polars](https://github.com/pola-rs/nodejs-polars), que permite consultar os CSVs sem SQL e dispensa o ambiente Python do pandas.
+- **Avaliação automatizada.** A captura registra uma execução. Ainda falta comparar precisão, latência e consumo de tokens em execuções repetidas com e sem a ferramenta.
+- **Uso em produção.** O prompt orienta o agente a ignorar instruções embutidas nos dados. Autenticação de usuários e restrições de acesso impostas pelo código ficaram fora do protótipo.
